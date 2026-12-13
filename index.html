@@ -25,6 +25,10 @@
 
   .fridge { position: relative; background: var(--card); border-radius: 18px;
     border: 1px solid var(--line); overflow: hidden; }
+  .fridge svg { display: block; width: 100%; height: auto; }
+  .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; text-align: center; }
+  .extra b { display: block; font-size: 14px; margin-top: 6px; }
+  .extra .fridge { padding: 8px 6px; }
   .fridge img { display: block; width: 100%; height: auto; user-select: none; }
   .zone { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer;
     border-radius: 8px; transition: background .15s, box-shadow .15s; }
@@ -120,7 +124,25 @@
   <div class="fridge" id="fridge">
     <img src="buzdolabi.png" alt="Buzdolabının içi; raflara dokunarak içindekileri görebilirsin" draggable="false">
   </div>
-  <p class="hint">Bir rafa dokun, içindekileri yaz ya da listeden seç.</p>
+  <div class="extra">
+    <div><div class="fridge" id="bah"><svg viewBox="0 0 200 260" role="img" aria-label="İki katlı döner baharatlık çizimi">
+<ellipse cx="100" cy="238" rx="90" ry="15" fill="#b98f55"/><ellipse cx="100" cy="230" rx="90" ry="15" fill="#e3c08a" stroke="#b98f55" stroke-width="1.5"/>
+<rect x="30" y="160" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="32.5" y="171.9" width="25" height="40.5" rx="3" fill="#c9a227"/><rect x="28.5" y="152" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="140" y="160" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="142.5" y="171.9" width="25" height="40.5" rx="3" fill="#6b7d3a"/><rect x="138.5" y="152" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="64" y="172" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="66.5" y="183.9" width="25" height="40.5" rx="3" fill="#8a2f1f"/><rect x="62.5" y="164" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="106" y="172" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="108.5" y="183.9" width="25" height="40.5" rx="3" fill="#e8dcc0"/><rect x="104.5" y="164" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/>
+<rect x="22" y="128" width="6" height="98" fill="#c99d63"/><rect x="172" y="128" width="6" height="98" fill="#c99d63"/><rect x="97" y="128" width="6" height="40" fill="#c99d63"/>
+<ellipse cx="100" cy="134" rx="90" ry="15" fill="#b98f55"/><ellipse cx="100" cy="126" rx="90" ry="15" fill="#e3c08a" stroke="#b98f55" stroke-width="1.5"/>
+<rect x="38" y="56" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="40.5" y="67.9" width="25" height="40.5" rx="3" fill="#7a4a2b"/><rect x="36.5" y="48" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="132" y="56" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="134.5" y="67.9" width="25" height="40.5" rx="3" fill="#b5372a"/><rect x="130.5" y="48" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="62" y="68" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="64.5" y="79.9" width="25" height="40.5" rx="3" fill="#3a2f2a"/><rect x="60.5" y="60" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/><rect x="108" y="68" width="30" height="54" rx="5" fill="#fdfdfb" stroke="#c9d3d6" stroke-width="1.5"/><rect x="110.5" y="79.9" width="25" height="40.5" rx="3" fill="#d98a2b"/><rect x="106.5" y="60" width="33" height="10" rx="3" fill="#d9b37a" stroke="#b98f55" stroke-width="1"/>
+</svg></div><b>Baharatlık</b></div>
+    <div><div class="fridge" id="kil"><svg viewBox="0 0 200 260" role="img" aria-label="Dört sepetli kiler rafı çizimi">
+<defs><pattern id="delik" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#f6efdf" fill-opacity=".78"/><circle cx="3.5" cy="3.5" r="1.5" fill="#cdbf9f" fill-opacity=".8"/></pattern></defs>
+<rect x="22" y="34" width="7" height="218" rx="3" fill="#efe6d0" stroke="#cdbf9f"/><rect x="171" y="34" width="7" height="218" rx="3" fill="#efe6d0" stroke="#cdbf9f"/>
+<circle cx="70" cy="26" r="15" fill="#b5372a"/><circle cx="98" cy="20" r="15" fill="#c8452f"/><circle cx="126" cy="27" r="14" fill="#8fae3a"/><circle cx="84" cy="33" r="13" fill="#a22e24"/>
+<ellipse cx="100" cy="84" rx="70" ry="7" fill="#d8ccb0"/><circle cx="60" cy="66" r="14" fill="#d9b48a"/><circle cx="88" cy="65" r="15" fill="#cfa678"/><circle cx="118" cy="66" r="14" fill="#d9b48a"/><circle cx="144" cy="68" r="12" fill="#c79a6a"/><rect x="30" y="40" width="140" height="44" rx="10" fill="url(#delik)" stroke="#cdbf9f" stroke-width="1.5"/><rect x="30" y="40" width="140" height="7" rx="3.5" fill="#f6efdf" stroke="#cdbf9f" stroke-width="1"/>
+<ellipse cx="100" cy="138" rx="70" ry="7" fill="#d8ccb0"/><circle cx="58" cy="120" r="14" fill="#c98a3a"/><circle cx="86" cy="119" r="15" fill="#b9772d"/><circle cx="116" cy="120" r="14" fill="#c98a3a"/><circle cx="144" cy="121" r="13" fill="#a9682a"/><rect x="30" y="94" width="140" height="44" rx="10" fill="url(#delik)" stroke="#cdbf9f" stroke-width="1.5"/><rect x="30" y="94" width="140" height="7" rx="3.5" fill="#f6efdf" stroke="#cdbf9f" stroke-width="1"/>
+<ellipse cx="100" cy="192" rx="70" ry="7" fill="#d8ccb0"/><circle cx="60" cy="175" r="13" fill="#f4f0e6"/><circle cx="86" cy="174" r="14" fill="#ece6d6"/><circle cx="114" cy="175" r="13" fill="#f4f0e6"/><circle cx="140" cy="176" r="12" fill="#e6dfcc"/><rect x="30" y="148" width="140" height="44" rx="10" fill="url(#delik)" stroke="#cdbf9f" stroke-width="1.5"/><rect x="30" y="148" width="140" height="7" rx="3.5" fill="#f6efdf" stroke="#cdbf9f" stroke-width="1"/>
+<ellipse cx="100" cy="246" rx="70" ry="7" fill="#d8ccb0"/><circle cx="58" cy="229" r="13" fill="#4d8a3a"/><circle cx="84" cy="228" r="14" fill="#3f7a30"/><circle cx="114" cy="229" r="13" fill="#d9622b"/><circle cx="142" cy="230" r="12" fill="#c8452f"/><rect x="30" y="202" width="140" height="44" rx="10" fill="url(#delik)" stroke="#cdbf9f" stroke-width="1.5"/><rect x="30" y="202" width="140" height="7" rx="3.5" fill="#f6efdf" stroke="#cdbf9f" stroke-width="1"/>
+</svg></div><b>Kiler</b></div>
+  </div>
+  <p class="hint">Bir rafa, baharatlığın katına ya da kiler sepetine dokun; içindekileri yaz ya da listeden seç.</p>
   <p class="state" id="state"></p>
 
   <h2 id="listTitle">Dolu raflar</h2>
@@ -199,6 +221,12 @@ const ZONES = [
   { id: 'don1',  name: 'Dondurucu – üst',       box: [12.6, 62.1, 42.0, 9.0] },
   { id: 'don2',  name: 'Dondurucu – orta',      box: [12.6, 71.3, 42.0, 8.6] },
   { id: 'don3',  name: 'Dondurucu – alt',       box: [12.6, 80.1, 42.0, 8.8] },
+  { id: 'bah1',  name: 'Baharatlık – üst kat',  box: [4, 15, 92, 40], host: 'bah' },
+  { id: 'bah2',  name: 'Baharatlık – alt kat',  box: [4, 56, 92, 40], host: 'bah' },
+  { id: 'kil1',  name: 'Kiler – 1. sepet (üst)', box: [9, 3, 82, 31], host: 'kil' },
+  { id: 'kil2',  name: 'Kiler – 2. sepet',      box: [9, 35.5, 82, 19.5], host: 'kil' },
+  { id: 'kil3',  name: 'Kiler – 3. sepet',      box: [9, 56, 82, 19.5], host: 'kil' },
+  { id: 'kil4',  name: 'Kiler – 4. sepet (alt)', box: [9, 76.5, 82, 20], host: 'kil' },
 ];
 const CATALOG = ['Süt','Yoğurt','Peynir','Kaşar','Tereyağı','Yumurta','Zeytin','Reçel','Bal','Salça',
   'Domates sosu','Ketçap','Mayonez','Hardal','Turşu','Domates','Salatalık','Biber','Marul','Maydanoz',
@@ -206,6 +234,11 @@ const CATALOG = ['Süt','Yoğurt','Peynir','Kaşar','Tereyağı','Yumurta','Zeyt
   'Sucuk','Salam','Su','Meyve suyu','Ayran','Maden suyu','Çikolata','Madlen çikolata','Çia tohumu',
   'Kabak çekirdeği','Ceviz','Fındık','Dondurma','Bezelye','Milföy','Yufka','Buz','Yemek (tencere)'];
 
+const CAT_BAH = ['Tuz','Karabiber','Pul biber','Kırmızı toz biber','Kimyon','Kekik','Nane','Sumak','Tarçın','Zerdeçal',
+  'Köri','Zencefil','Yenibahar','Karanfil','Defne yaprağı','Susam','Çörek otu','Vanilya','Kabartma tozu','Karbonat'];
+const CAT_KIL = ['Patates','Soğan','Sarımsak','Un','Şeker','Pirinç','Bulgur','Makarna','Kırmızı mercimek','Yeşil mercimek',
+  'Nohut','Kuru fasulye','Şehriye','İrmik','Nişasta','Zeytinyağı','Ayçiçek yağı','Sirke','Çay','Kahve','Ekmek','Elma','Muz','Portakal'];
+const catFor = z => z.host === 'bah' ? CAT_BAH.concat(CAT_KIL, CATALOG) : z.host === 'kil' ? CAT_KIL.concat(CAT_BAH, CATALOG) : CATALOG.concat(CAT_KIL, CAT_BAH);
 const KEY = 'buzdolabim-v1';
 let S = { items: {}, names: {}, known: [], shop: [] };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -270,7 +303,7 @@ ZONES.forEach(z => {
   [b.style.left, b.style.top, b.style.width, b.style.height] = z.box.map(v => v + '%');
   b.appendChild(el('span', 'n'));
   b.onclick = () => openSheet(z);
-  fridge.appendChild(b);
+  $(z.host || 'fridge').appendChild(b);
 });
 
 function renderMain() {
@@ -329,7 +362,7 @@ function addItem(name) {
   if (!name || !open) return;
   const it = zitems(open.id);
   if (!it.some(x => norm(x) === norm(name))) it.push(name);
-  const all = CATALOG.concat(S.known);
+  const all = CATALOG.concat(CAT_BAH, CAT_KIL, S.known);
   if (!all.some(x => norm(x) === norm(name))) { S.known.push(name); save(); }
   save(open.id); $('inp').value = ''; renderSheet(); renderMain();
 }
@@ -340,7 +373,7 @@ function renderSheet() {
   const it = zitems(open.id), q = norm($('inp').value);
   const have = new Set(it.map(norm));
   // Kendi yazdıkların önce, sonra hazır liste
-  let pool = S.known.slice().reverse().concat(CATALOG).filter(x => !have.has(norm(x)));
+  let pool = [...new Set(S.known.slice().reverse().concat(catFor(open)))].filter(x => !have.has(norm(x)));
   if (q) pool = pool.filter(x => norm(x).includes(q));
   pool = pool.slice(0, q ? 12 : 24);
   const chips = $('chips'); chips.textContent = '';
@@ -446,16 +479,16 @@ MEALS.forEach(m => {
 function prompt(meal) {
   const lines = ZONES.filter(z => zitems(z.id).length)
     .map(z => '- ' + zname(z) + (z.id.startsWith('don') ? ' (dondurucu)' : '') + ': ' + zitems(z.id).join('; '));
-  return `Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda bir evin buzdolabındaki ürünler var; kullanıcı bunları kendi sözleriyle, bazen kısaltarak ya da yazım hatasıyla yazdı.
+  return `Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda bir evin buzdolabındaki, baharatlığındaki ve kilerindeki ürünler var; kullanıcı bunları kendi sözleriyle, bazen kısaltarak ya da yazım hatasıyla yazdı.
 
 İstenen öğün: ${meal}
 
-Buzdolabı (raf: ürünler):
+Evdekiler (yer: ürünler; buzdolabı rafları, baharatlık ve kiler):
 ${lines.join('\n')}
 
 Görev:
 1. Her ürünü, tarif sitelerinde geçen standart malzeme adına çevir (örnek: "eritilecek madlen çikolata" -> "bitter ya da sütlü çikolata"). Yemek malzemesi olmayan ya da anlaşılmayan girdiyi "standart": "" ile işaretle.
-2. Bu öğüne uygun, Türkiye'de yaygın bilinen ve tarif sitelerinde kolayca bulunan 8 yemek/tarif öner. Tuz, şeker, un, sıvı yağ, su ve temel baharatların evde olduğunu varsay. Önerileri, eldeki malzemeyle en çok örtüşenden en aza doğru sırala. Dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir.
+2. Bu öğüne uygun, Türkiye'de yaygın bilinen ve tarif sitelerinde kolayca bulunan 8 yemek/tarif öner. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Önerileri, eldeki malzemeyle en çok örtüşenden en aza doğru sırala. Dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir.
 3. Puan, yıldız ya da yorum sayısı uydurma; böyle bir bilgi verme.
 
 Yalnız şu biçimde geçerli JSON döndür, başka hiçbir şey yazma:
@@ -473,16 +506,16 @@ function invLines() {
 }
 function webPrompt(meal) {
   const shop = S.shop.map(x => x.n).join('; ');
-  return `Sen Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda evimdeki buzdolabının içindekiler var. Ürünleri kendi sözlerimle yazdım; kısaltma ya da yazım hatası olabilir. Her birini tarif sitelerinde geçen standart malzeme adı olarak yorumla (örnek: "eritilecek madlen çikolata" = bitter ya da sütlü çikolata).
+  return `Sen Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda evimdeki buzdolabının, baharatlığın ve kilerin içindekiler var. Ürünleri kendi sözlerimle yazdım; kısaltma ya da yazım hatası olabilir. Her birini tarif sitelerinde geçen standart malzeme adı olarak yorumla (örnek: "eritilecek madlen çikolata" = bitter ya da sütlü çikolata).
 
 ÖĞÜN: ${meal}
 
-BUZDOLABIM (raf: ürünler):
+EVDEKİLER (yer: ürünler; buzdolabı rafları, baharatlık ve kiler):
 ${invLines().join('\n')}
 ${shop ? '\nBİTENLER (alışveriş listemde, şu an evde YOK): ' + shop + '\n' : ''}
 YAPMANI İSTEDİĞİM:
 1. Web araması yap. Şu sitelerde, bu öğüne uygun ve elimdeki malzemelerle yapılabilecek tarifleri ara: nefisyemektarifleri.com, yemek.com, lezzet.com.tr, kevserinmutfagi.com.
-2. 8 tarif seç. Tuz, şeker, un, sıvı yağ, su ve temel baharatların evde olduğunu varsay. Elimdeki malzemeyle en çok örtüşen tarifleri tercih et; dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Öğüne uymayan tarif önerme.
+2. 8 tarif seç. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Elimdeki malzemeyle en çok örtüşen tarifleri tercih et; dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Öğüne uymayan tarif önerme.
 3. Cevabı madde madde ver. Her madde şu biçimde olsun:
    - **Yemeğin adı** (site adı): tarif sayfasının tam bağlantısı
      Dolapta: bu tarif için elimde olan malzemeler
