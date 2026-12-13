@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f1ea">
+<title>Buzdolabım</title>
+<meta name="claude:search" content="Buzdolabının resmi üzerinde raflara dokunarak içindeki ürünleri yazdığın ya da listeden seçtiğin bir mutfak envanteri. Kahvaltı, öğle yemeği, akşam yemeği, aperatif, tatlı ve içecek düğmeleri dolaptakilere göre yemek önerir ve popüler Türk tarif sitelerinde aramaya yönlendirir. Buzdolabı takibi, ne pişirsem, tarif önerici.">
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #ffffff; --ink: #1f2a30; --soft: #6b7780;
+    --line: #e2ddd2; --accent: #1f7a6b; --accent-soft: #dcefeb; --danger: #b3412f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100dvh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 40px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  h1 { font-size: 22px; margin: 4px 0; letter-spacing: -.01em; }
+  .sum { color: var(--soft); font-size: 14px; }
+  .search { width: 100%; margin: 10px 0 12px; padding: 12px 14px; font-size: 16px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+  .search:focus, .add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .fridge { position: relative; background: var(--card); border-radius: 18px;
+    border: 1px solid var(--line); overflow: hidden; }
+  .fridge img { display: block; width: 100%; height: auto; user-select: none; }
+  .zone { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer;
+    border-radius: 8px; transition: background .15s, box-shadow .15s; }
+  .zone:hover, .zone:focus-visible { background: rgba(31,122,107,.18);
+    box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
+  .zone.hit { background: rgba(240,180,40,.35); box-shadow: inset 0 0 0 2px #d99a00; }
+  .zone .n { position: absolute; top: 3px; right: 3px; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 11px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700;
+    line-height: 22px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .zone .n:empty { display: none; }
+  .hint { color: var(--soft); font-size: 13.5px; text-align: center; margin: 10px 0 18px; }
+
+  h2 { font-size: 16px; margin: 18px 0 8px; }
+  .shelf { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+  .shelf b { font-size: 14.5px; }
+  .shelf p { margin: 3px 0 0; color: var(--soft); font-size: 14px; line-height: 1.4; }
+  .shelf mark { background: #ffe39a; color: inherit; border-radius: 3px; padding: 0 2px; }
+  .empty { color: var(--soft); font-size: 14px; text-align: center; padding: 14px; }
+
+  .state { font-size: 13px; color: var(--soft); text-align: center; margin: 0 0 8px; min-height: 1em; }
+  .state.bad { color: var(--danger); }
+  .meals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .meal { padding: 12px 6px; font-size: 14.5px; font-weight: 600; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .meal.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .meal:disabled { opacity: .5; cursor: default; }
+  .note { color: var(--soft); font-size: 13px; line-height: 1.45; margin: 8px 0; }
+  .rec { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 8px; }
+  .rec h3 { margin: 0 0 4px; font-size: 16px; }
+  .rec p { margin: 3px 0; font-size: 14px; line-height: 1.4; color: var(--soft); }
+  .rec p b { color: var(--ink); font-weight: 600; }
+  .rec .miss b { color: var(--danger); }
+  .prompt { width: 100%; margin-top: 8px; padding: 10px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); resize: vertical; }
+  .btn { font-size: 14.5px; font-weight: 700; padding: 9px 18px; border: 0; border-radius: 16px;
+    background: var(--accent); color: #fff; cursor: pointer; }
+  .links { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .links a { font-size: 13.5px; padding: 7px 11px; border-radius: 16px; text-decoration: none;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  details { margin-top: 10px; font-size: 14px; color: var(--soft); }
+  details summary { cursor: pointer; padding: 6px 0; }
+  details li { margin: 2px 0; }
+
+  .veil { position: fixed; inset: 0; background: rgba(20,28,32,.45); display: none; z-index: 10; }
+  .veil.on { display: block; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; background: var(--card);
+    border-radius: 20px 20px 0 0; max-width: 560px; margin: 0 auto; max-height: 88dvh;
+    display: flex; flex-direction: column; transform: translateY(105%); transition: transform .22s ease;
+    box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
+  .sheet.on { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .sheet, .zone { transition: none; } }
+  .sheet-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 8px; }
+  .sheet-head input { flex: 1; min-width: 0; font-size: 19px; font-weight: 700; border: 0;
+    border-bottom: 1px dashed transparent; background: transparent; color: var(--ink); padding: 4px 2px; }
+  .sheet-head input:focus { outline: none; border-bottom-color: var(--accent); }
+  .x { border: 0; background: var(--bg); width: 38px; height: 38px; border-radius: 19px;
+    font-size: 20px; color: var(--soft); cursor: pointer; flex: none; }
+  .sheet-body { overflow-y: auto; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); }
+  .add { display: flex; gap: 8px; }
+  .add input { flex: 1; min-width: 0; padding: 12px 14px; font-size: 16px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .add button { padding: 0 18px; font-size: 16px; font-weight: 700; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; cursor: pointer; }
+  .lbl { font-size: 12.5px; color: var(--soft); text-transform: uppercase; letter-spacing: .05em;
+    margin: 14px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 8px 12px; border-radius: 18px; font-size: 14.5px; cursor: pointer; }
+  .chip:active { background: var(--accent-soft); }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { display: flex; align-items: center; gap: 8px; padding: 10px 0;
+    border-bottom: 1px solid var(--line); font-size: 16px; }
+  .items li span { flex: 1; overflow-wrap: anywhere; }
+  .tick { width: 26px !important; height: 26px !important; border: 2px solid var(--accent) !important; border-radius: 13px;
+    color: #fff !important; font-size: 15px !important; line-height: 1; padding: 0; }
+  .tick.on { background: var(--accent) !important; }
+  .items li small { display: block; color: var(--soft); font-size: 12.5px; }
+  .chip.was { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .items li button { border: 0; background: transparent; color: var(--danger); font-size: 20px;
+    width: 40px; height: 40px; cursor: pointer; flex: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Buzdolabım</h1>
+    <span class="sum" id="sum"></span>
+  </header>
+  <input class="search" id="q" type="search" placeholder="Ne arıyorsun? (örn. çia tohumu)" autocomplete="off">
+
+  <div class="fridge" id="fridge">
+    <img src="buzdolabi.png" alt="Buzdolabının içi; raflara dokunarak içindekileri görebilirsin" draggable="false">
+  </div>
+  <p class="hint">Bir rafa dokun, içindekileri yaz ya da listeden seç.</p>
+  <p class="state" id="state"></p>
+
+  <h2 id="listTitle">Dolu raflar</h2>
+  <div id="list"></div>
+
+  <h2>Alışveriş listesi <span class="sum" id="shopSum"></span></h2>
+  <form class="add" id="shopForm">
+    <input id="shopInp" placeholder="Listeye ürün ekle…" autocomplete="off" enterkeyhint="done" maxlength="60">
+    <button type="submit">Ekle</button>
+  </form>
+  <ul class="items" id="shop"></ul>
+  <div class="empty" id="shopNone">Liste boş. Biten ürünü rafından çıkarınca buraya düşer.</div>
+
+  <h2>Ne yesem?</h2>
+  <div class="meals" id="meals"></div>
+  <p class="note" id="aiNote">Bir öğüne dokun; dolabındakilere göre tarif önerisi hazırlansın.</p>
+  <div id="recs"></div>
+
+  <details id="xfer">
+    <summary>Listeyi başka cihaza taşı</summary>
+    <p class="note">Bu cihazdaki listeyi kopyala, öbür cihazda bu sayfayı açıp aynı kutuya yapıştır ve "Yapıştırılanı yükle"ye dokun. Yükleme o cihazdaki listenin yerine geçer.</p>
+    <textarea class="prompt" id="xferBox" rows="4" placeholder="Öbür cihazdan kopyaladığın metni buraya yapıştır" aria-label="Liste aktarım metni"></textarea>
+    <div class="links">
+      <button class="btn" id="xferOut" type="button">Bu listeyi kopyala</button>
+      <button class="btn" id="xferIn" type="button">Yapıştırılanı yükle</button>
+    </div>
+    <p class="note" id="xferMsg"></p>
+  </details>
+</div>
+
+<div class="veil" id="veil"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Raf içeriği">
+  <div class="sheet-head">
+    <input id="zname" aria-label="Rafın adı" maxlength="40">
+    <button class="x" id="close" aria-label="Kapat">×</button>
+  </div>
+  <div class="sheet-body">
+    <form class="add" id="addForm">
+      <input id="inp" placeholder="Ürün yaz…" autocomplete="off" enterkeyhint="done" maxlength="60">
+      <button type="submit">Ekle</button>
+    </form>
+    <div class="lbl" id="sugLbl">Listeden seç</div>
+    <div class="chips" id="chips"></div>
+    <div class="lbl">Bu rafta</div>
+    <ul class="items" id="items"></ul>
+    <div class="empty" id="none">Bu raf boş.</div>
+    <p class="note">Raftan çıkardığın ürün alışveriş listesine eklenir.</p>
+  </div>
+</section>
+
+<section class="sheet" id="pick" role="dialog" aria-modal="true" aria-label="Raf seç">
+  <div class="sheet-head">
+    <b id="pickTitle" style="flex:1;font-size:18px"></b>
+    <button class="x" id="pickClose" aria-label="Vazgeç">×</button>
+  </div>
+  <div class="sheet-body">
+    <div class="lbl">Hangi rafa koydun?</div>
+    <div class="chips" id="pickChips"></div>
+  </div>
+</section>
+
+<script>
+// Raf bölgeleri: resmin yüzdesi olarak [sol, üst, genişlik, yükseklik]
+const ZONES = [
+  { id: 'ust1',  name: 'En üst raf',            box: [11.2, 12.2, 44.5, 7.4] },
+  { id: 'ust2',  name: '2. raf',                box: [11.2, 19.8, 44.5, 7.3] },
+  { id: 'ust3',  name: '3. raf',                box: [11.2, 27.3, 44.5, 5.7] },
+  { id: 'ust4',  name: 'Büyük raf',             box: [11.2, 33.2, 44.5, 8.3] },
+  { id: 'cek',   name: 'Kahvaltılık çekmecesi', box: [11.2, 41.7, 44.5, 5.5] },
+  { id: 'seb1',  name: 'Sebzelik (sol)',        box: [11.2, 47.6, 22.0, 10.0] },
+  { id: 'seb2',  name: 'Sebzelik (sağ)',        box: [33.6, 47.6, 22.1, 10.0] },
+  { id: 'kap1',  name: 'Kapak – en üst',        box: [55.9, 9.2, 32.8, 6.4] },
+  { id: 'kap2',  name: 'Kapak – 2. raf',        box: [55.9, 16.8, 32.8, 7.6] },
+  { id: 'kap3',  name: 'Kapak – 3. raf',        box: [55.9, 29.4, 32.8, 5.4] },
+  { id: 'kap4',  name: 'Kapak – şişelik',       box: [55.9, 35.0, 32.8, 11.4] },
+  { id: 'don1',  name: 'Dondurucu – üst',       box: [12.6, 62.1, 42.0, 9.0] },
+  { id: 'don2',  name: 'Dondurucu – orta',      box: [12.6, 71.3, 42.0, 8.6] },
+  { id: 'don3',  name: 'Dondurucu – alt',       box: [12.6, 80.1, 42.0, 8.8] },
+];
+const CATALOG = ['Süt','Yoğurt','Peynir','Kaşar','Tereyağı','Yumurta','Zeytin','Reçel','Bal','Salça',
+  'Domates sosu','Ketçap','Mayonez','Hardal','Turşu','Domates','Salatalık','Biber','Marul','Maydanoz',
+  'Limon','Havuç','Patlıcan','Kabak','Elma','Portakal','Üzüm','Çilek','Tavuk','Kıyma','Et','Balık',
+  'Sucuk','Salam','Su','Meyve suyu','Ayran','Maden suyu','Çikolata','Madlen çikolata','Çia tohumu',
+  'Kabak çekirdeği','Ceviz','Fındık','Dondurma','Bezelye','Milföy','Yufka','Buz','Yemek (tencere)'];
+
+const KEY = 'buzdolabim-v1';
+let S = { items: {}, names: {}, known: [], shop: [] };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+// Kayıt: Claude sayfasında ortak veritabanı (cihazlar arası), yoksa yalnız bu cihaz.
+let db = null, ready = false;
+const chain = {};
+function put(path, data) {
+  if (!db) return;
+  chain[path] = (chain[path] || Promise.resolve()).then(() => db.doc(path).set(data))
+    .catch(() => setState('Son değişiklik kaydedilemedi. Bağlantını kontrol et.', true));
+}
+const SHOP = '@alisveris';
+function save(zoneId) {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (zoneId) put('raflar/' + zoneId, { items: S.items[zoneId] || [], name: S.names[zoneId] || '' });
+  else if (zoneId === SHOP) put('ayar/alisveris', { list: S.shop });
+  else put('ayar/bilinen', { list: S.known });
+}
+function setState(t, bad) { const e = document.getElementById('state'); e.textContent = t; e.classList.toggle('bad', !!bad); }
+const timeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('zaman')), ms))]);
+async function load() {
+  if (!window.claude || !window.claude.use) { ready = true; setState('Liste yalnız bu cihazda saklanıyor.'); return; }
+  setState('Liste yükleniyor…');
+  try {
+    db = await timeout(window.claude.use('db'), 15000);
+    if (!db) { ready = true; setState('Liste yalnız bu cihazda saklanıyor.'); return; }
+    const snaps = await timeout(Promise.all(ZONES.map(z => db.doc('raflar/' + z.id).get())
+      .concat(db.doc('ayar/bilinen').get(), db.doc('ayar/alisveris').get())), 12000);
+    const fresh = { items: {}, names: {}, known: [], shop: [] };
+    snaps.forEach((sn, i) => {
+      if (!sn || !sn.exists) return;
+      const d = sn.data() || {};
+      if (i < ZONES.length) {
+        if (Array.isArray(d.items)) fresh.items[ZONES[i].id] = d.items.filter(x => typeof x === 'string');
+        if (d.name && typeof d.name === 'string') fresh.names[ZONES[i].id] = d.name;
+      } else if (!Array.isArray(d.list)) return;
+      else if (i === ZONES.length) fresh.known = d.list.filter(x => typeof x === 'string');
+      else fresh.shop = d.list.filter(x => x && typeof x.n === 'string');
+    });
+    S = fresh; ready = true; setState('');
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  } catch (e) {
+    db = null;
+    setState('Liste yüklenemedi; gördüğün son kayıtlı hali olabilir. Değişiklik yapmak için sayfayı yeniden aç.', true);
+  }
+  renderMain();
+}
+const $ = id => document.getElementById(id);
+const norm = s => s.toLocaleLowerCase('tr').trim();
+const zname = z => S.names[z.id] || z.name;
+const zitems = id => S.items[id] || (S.items[id] = []);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls;
+  if (text != null) e.textContent = text; return e; };
+
+let open = null;
+
+// Ana ekran
+const fridge = $('fridge');
+ZONES.forEach(z => {
+  const b = el('button', 'zone');
+  b.id = 'z-' + z.id;
+  [b.style.left, b.style.top, b.style.width, b.style.height] = z.box.map(v => v + '%');
+  b.appendChild(el('span', 'n'));
+  b.onclick = () => openSheet(z);
+  fridge.appendChild(b);
+});
+
+function renderMain() {
+  const q = norm($('q').value);
+  let total = 0, shown = 0;
+  const list = $('list'); list.textContent = '';
+  ZONES.forEach(z => {
+    const it = zitems(z.id), b = $('z-' + z.id);
+    total += it.length;
+    b.setAttribute('aria-label', zname(z) + ', ' + it.length + ' ürün');
+    b.querySelector('.n').textContent = it.length || '';
+    const hits = q ? it.filter(x => norm(x).includes(q)) : it;
+    b.classList.toggle('hit', !!q && hits.length > 0);
+    if (!hits.length) return;
+    shown++;
+    const card = el('div', 'shelf');
+    card.appendChild(el('b', '', zname(z)));
+    const p = el('p');
+    hits.forEach((x, i) => { if (i) p.append(', '); p.appendChild(q ? el('mark', '', x) : document.createTextNode(x)); });
+    card.appendChild(p);
+    card.onclick = () => openSheet(z);
+    list.appendChild(card);
+  });
+  $('sum').textContent = total ? total + ' ürün' : '';
+  $('listTitle').textContent = q ? 'Arama sonucu' : 'Dolu raflar';
+  renderShop();
+  if (!shown) list.appendChild(el('div', 'empty', q ? '"' + $('q').value.trim() + '" hiçbir rafta yok.' : 'Henüz ürün eklenmedi.'));
+}
+$('q').oninput = renderMain;
+
+// Raf penceresi
+function openSheet(z) {
+  if (!ready) return;
+  open = z;
+  $('zname').value = zname(z);
+  $('inp').value = '';
+  renderSheet();
+  $('veil').classList.add('on'); $('sheet').classList.add('on');
+}
+function closeSheet() {
+  open = null;
+  $('veil').classList.remove('on'); $('sheet').classList.remove('on');
+  document.activeElement && document.activeElement.blur();
+  renderMain();
+}
+$('close').onclick = closeSheet; $('veil').onclick = () => picking ? closePick() : closeSheet();
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (picking) closePick(); else if (open) closeSheet(); });
+$('zname').onchange = () => {
+  const v = $('zname').value.trim();
+  if (v && v !== open.name) S.names[open.id] = v; else delete S.names[open.id];
+  $('zname').value = zname(open); save(open.id);
+};
+
+function addItem(name) {
+  name = name.trim().replace(/\s+/g, ' ');
+  if (!name || !open) return;
+  const it = zitems(open.id);
+  if (!it.some(x => norm(x) === norm(name))) it.push(name);
+  const all = CATALOG.concat(S.known);
+  if (!all.some(x => norm(x) === norm(name))) { S.known.push(name); save(); }
+  save(open.id); $('inp').value = ''; renderSheet(); renderMain();
+}
+$('addForm').onsubmit = e => { e.preventDefault(); addItem($('inp').value); };
+$('inp').oninput = renderSheet;
+
+function renderSheet() {
+  const it = zitems(open.id), q = norm($('inp').value);
+  const have = new Set(it.map(norm));
+  // Kendi yazdıkların önce, sonra hazır liste
+  let pool = S.known.slice().reverse().concat(CATALOG).filter(x => !have.has(norm(x)));
+  if (q) pool = pool.filter(x => norm(x).includes(q));
+  pool = pool.slice(0, q ? 12 : 24);
+  const chips = $('chips'); chips.textContent = '';
+  pool.forEach(x => { const c = el('button', 'chip', x); c.type = 'button'; c.onclick = () => addItem(x); chips.appendChild(c); });
+  $('sugLbl').style.display = pool.length ? '' : 'none';
+
+  const ul = $('items'); ul.textContent = '';
+  it.forEach((x, i) => {
+    const li = el('li'); li.appendChild(el('span', '', x));
+    const d = el('button', '', '×'); d.setAttribute('aria-label', x + ' ürününü raftan çıkar, alışveriş listesine ekle');
+    d.onclick = () => { it.splice(i, 1); save(open.id); toShop(x, open.id); renderSheet(); renderMain(); };
+    li.appendChild(d); ul.appendChild(li);
+  });
+  $('none').style.display = it.length ? 'none' : '';
+}
+
+// Alışveriş listesi
+let picking = null;
+function toShop(name, zoneId) {
+  name = name.trim().replace(/\s+/g, ' ');
+  if (!name) return;
+  const old = S.shop.find(x => norm(x.n) === norm(name));
+  if (old) { if (zoneId) old.z = zoneId; } else S.shop.push({ n: name, z: zoneId || '' });
+  save(SHOP);
+}
+function renderShop() {
+  const ul = $('shop'); ul.textContent = '';
+  S.shop.forEach(x => {
+    const li = el('li');
+    const t = el('button', 'tick' + (picking === x ? ' on' : ''), picking === x ? '✓' : '');
+    t.setAttribute('aria-label', x.n + ' alındı, rafa koy');
+    t.onclick = () => openPick(x);
+    const sp = el('span', '', x.n);
+    const z = ZONES.find(z => z.id === x.z);
+    if (z) sp.appendChild(el('small', '', 'Eski yeri: ' + zname(z)));
+    const d = el('button', '', '×'); d.setAttribute('aria-label', x.n + ' ürününü listeden çıkar');
+    d.onclick = () => { S.shop = S.shop.filter(y => y !== x); save(SHOP); renderShop(); };
+    li.append(t, sp, d); ul.appendChild(li);
+  });
+  $('shopNone').style.display = S.shop.length ? 'none' : '';
+  $('shopSum').textContent = S.shop.length ? '· ' + S.shop.length : '';
+}
+$('shopForm').onsubmit = e => { e.preventDefault(); if (!ready) return; toShop($('shopInp').value, ''); $('shopInp').value = ''; renderShop(); };
+function openPick(x) {
+  if (!ready) return;
+  picking = x; renderShop();
+  $('pickTitle').textContent = x.n + ' alındı';
+  const box = $('pickChips'); box.textContent = '';
+  ZONES.slice().sort((a, b) => (b.id === x.z) - (a.id === x.z)).forEach(z => {
+    const c = el('button', 'chip' + (z.id === x.z ? ' was' : ''), zname(z) + (z.id === x.z ? ' (eski yeri)' : ''));
+    c.type = 'button';
+    c.onclick = () => {
+      const it = zitems(z.id);
+      if (!it.some(y => norm(y) === norm(x.n))) { it.push(x.n); save(z.id); }
+      S.shop = S.shop.filter(y => y !== x); save(SHOP);
+      closePick(); renderMain();
+    };
+    box.appendChild(c);
+  });
+  $('veil').classList.add('on'); $('pick').classList.add('on');
+}
+function closePick() {
+  picking = null;
+  $('veil').classList.remove('on'); $('pick').classList.remove('on');
+  renderShop();
+}
+$('pickClose').onclick = closePick;
+
+// Cihazlar arası taşıma
+$('xferOut').onclick = async () => {
+  const t = JSON.stringify({ buzdolabim: 1, items: S.items, names: S.names, known: S.known, shop: S.shop });
+  $('xferBox').value = t;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { $('xferBox').select(); }
+  $('xferMsg').textContent = ok ? 'Kopyalandı. Öbür cihazda yapıştır.' : 'Kutudaki metni seçip kopyala.';
+};
+$('xferIn').onclick = () => {
+  if (!ready) return;
+  let d = null;
+  try { d = JSON.parse($('xferBox').value.trim()); } catch (e) {}
+  if (!d || d.buzdolabim !== 1 || typeof d.items !== 'object' || !d.items) { $('xferMsg').textContent = 'Bu metin bir buzdolabı listesi değil. Öbür cihazdan yeniden kopyala.'; return; }
+  const strs2 = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+  S = { items: {}, names: {}, known: strs2(d.known), shop: Array.isArray(d.shop) ? d.shop.filter(x => x && typeof x.n === 'string').map(x => ({ n: x.n, z: typeof x.z === 'string' ? x.z : '' })) : [] };
+  ZONES.forEach(z => { S.items[z.id] = strs2(d.items[z.id]); if (d.names && typeof d.names[z.id] === 'string') S.names[z.id] = d.names[z.id]; save(z.id); });
+  save(); save(SHOP);
+  $('xferBox').value = ''; $('xferMsg').textContent = 'Liste yüklendi.'; renderMain();
+};
+
+// Öğün önerileri
+const MEALS = ['Kahvaltı', 'Öğle yemeği', 'Akşam yemeği', 'Aperatif', 'Tatlı', 'İçecek'];
+const SITES = [
+  ['Nefis Yemek Tarifleri', 'https://www.nefisyemektarifleri.com/?s='],
+  ['Yemek.com', 'https://yemek.com/ara/?term='],
+  ['Lezzet', 'https://www.lezzet.com.tr/arama?searchKeyword='],
+  ['Kevserin Mutfağı', 'https://www.kevserinmutfagi.com/?s='],
+];
+let busy = false;
+MEALS.forEach(m => {
+  const b = el('button', 'meal', m); b.type = 'button';
+  b.onclick = () => suggest(m, b);
+  $('meals').appendChild(b);
+});
+function prompt(meal) {
+  const lines = ZONES.filter(z => zitems(z.id).length)
+    .map(z => '- ' + zname(z) + (z.id.startsWith('don') ? ' (dondurucu)' : '') + ': ' + zitems(z.id).join('; '));
+  return `Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda bir evin buzdolabındaki ürünler var; kullanıcı bunları kendi sözleriyle, bazen kısaltarak ya da yazım hatasıyla yazdı.
+
+İstenen öğün: ${meal}
+
+Buzdolabı (raf: ürünler):
+${lines.join('\n')}
+
+Görev:
+1. Her ürünü, tarif sitelerinde geçen standart malzeme adına çevir (örnek: "eritilecek madlen çikolata" -> "bitter ya da sütlü çikolata"). Yemek malzemesi olmayan ya da anlaşılmayan girdiyi "standart": "" ile işaretle.
+2. Bu öğüne uygun, Türkiye'de yaygın bilinen ve tarif sitelerinde kolayca bulunan 8 yemek/tarif öner. Tuz, şeker, un, sıvı yağ, su ve temel baharatların evde olduğunu varsay. Önerileri, eldeki malzemeyle en çok örtüşenden en aza doğru sırala. Dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir.
+3. Puan, yıldız ya da yorum sayısı uydurma; böyle bir bilgi verme.
+
+Yalnız şu biçimde geçerli JSON döndür, başka hiçbir şey yazma:
+{"urunler":[{"yazilan":"...","standart":"..."}],"oneriler":[{"ad":"yemeğin adı","arama":"tarif sitesinde aranacak 2-4 sözcük","eldeki":["dolapta olan malzemeler"],"eksik":["alınması gereken ana malzemeler"],"neden":"tek kısa cümle"}]}`;
+}
+function parseJson(t) {
+  if (typeof t !== 'string') return t;
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  return JSON.parse(a >= 0 && b > a ? t.slice(a, b + 1) : t);
+}
+const strs = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim()) : [];
+function invLines() {
+  return ZONES.filter(z => zitems(z.id).length)
+    .map(z => '- ' + zname(z) + (z.id.startsWith('don') ? ' (dondurucu)' : '') + ': ' + zitems(z.id).join('; '));
+}
+function webPrompt(meal) {
+  const shop = S.shop.map(x => x.n).join('; ');
+  return `Sen Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda evimdeki buzdolabının içindekiler var. Ürünleri kendi sözlerimle yazdım; kısaltma ya da yazım hatası olabilir. Her birini tarif sitelerinde geçen standart malzeme adı olarak yorumla (örnek: "eritilecek madlen çikolata" = bitter ya da sütlü çikolata).
+
+ÖĞÜN: ${meal}
+
+BUZDOLABIM (raf: ürünler):
+${invLines().join('\n')}
+${shop ? '\nBİTENLER (alışveriş listemde, şu an evde YOK): ' + shop + '\n' : ''}
+YAPMANI İSTEDİĞİM:
+1. Web araması yap. Şu sitelerde, bu öğüne uygun ve elimdeki malzemelerle yapılabilecek tarifleri ara: nefisyemektarifleri.com, yemek.com, lezzet.com.tr, kevserinmutfagi.com.
+2. 8 tarif seç. Tuz, şeker, un, sıvı yağ, su ve temel baharatların evde olduğunu varsay. Elimdeki malzemeyle en çok örtüşen tarifleri tercih et; dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Öğüne uymayan tarif önerme.
+3. Cevabı madde madde ver. Her madde şu biçimde olsun:
+   - **Yemeğin adı** (site adı): tarif sayfasının tam bağlantısı
+     Dolapta: bu tarif için elimde olan malzemeler
+     Eksik: almam gereken ana malzemeler (yoksa "eksik yok")
+     Puan: sitede gördüğün puan ve yorum sayısı
+4. Puanı yalnız tarif sayfasında gerçekten gördüysen yaz. Görmediysen "puan görünmedi" yaz; puan, yıldız ya da yorum sayısı uydurma.
+5. Puanını görebildiğin tarifleri puana göre yüksekten düşüğe sırala; puanı görünmeyenleri sona koy.
+6. Bağlantı uydurma. Bir tarifin sayfasını bulamadıysan ya da web araması yapamıyorsan, o yemek için aşağıdaki arama bağlantılarını ver; YEMEK yazan yere yemeğin adını boşluk yerine + koyarak yaz:
+   - https://www.nefisyemektarifleri.com/?s=YEMEK
+   - https://yemek.com/ara/?term=YEMEK
+   - https://www.lezzet.com.tr/arama?searchKeyword=YEMEK
+   - https://www.kevserinmutfagi.com/?s=YEMEK
+   Bu durumda cevabın başında web araması yapamadığını açıkça söyle.
+7. En sonda "Şöyle anladım" başlığıyla, yazdığımdan farklı yorumladığın ya da anlayamadığın ürünleri kısaca listele.
+
+Cevabı Türkçe yaz.`;
+}
+function showPrompt(meal) {
+  const recs = $('recs');
+  $('aiNote').textContent = meal + ' için hazır istem aşağıda. Kopyala, Claude\'a yapıştır; tarifleri bağlantılarıyla o getirir.';
+  const ta = el('textarea', 'prompt'); ta.readOnly = true; ta.value = webPrompt(meal); ta.rows = 12;
+  ta.setAttribute('aria-label', 'Claude için hazır istem');
+  const row = el('div', 'links');
+  const copy = el('button', 'btn', 'Kopyala'); copy.type = 'button';
+  copy.onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(ta.value); ok = true; }
+    catch (e) { ta.focus(); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    copy.textContent = ok ? 'Kopyalandı ✓' : 'Metni seçip elle kopyala';
+    setTimeout(() => copy.textContent = 'Kopyala', 2500);
+  };
+  const go = el('a', '', 'Claude\'u aç'); go.href = 'https://claude.ai/new'; go.target = '_blank'; go.rel = 'noopener noreferrer';
+  row.append(copy, go); recs.append(row, ta);
+}
+async function suggest(meal, btn) {
+  if (busy) return;
+  const recs = $('recs'), note = $('aiNote');
+  document.querySelectorAll('.meal').forEach(b => b.classList.toggle('on', b === btn));
+  recs.textContent = '';
+  if (!ZONES.some(z => zitems(z.id).length)) { note.textContent = 'Önce raflara birkaç ürün ekle.'; return; }
+  if (!window.claude || !window.claude.use) { showPrompt(meal); return; }
+  busy = true; document.querySelectorAll('.meal').forEach(b => b.disabled = true);
+  note.textContent = meal + ' için dolabına bakıyorum…';
+  try {
+    const sample = await window.claude.use('sample');
+    if (!sample) throw { code: 'not_granted' };
+    const p = prompt(meal);
+    const out = parseJson(sample.json ? await sample.json(p) : (await sample(p)).text);
+    const list = Array.isArray(out && out.oneriler) ? out.oneriler : [];
+    if (!list.length) throw { code: 'bos' };
+    note.textContent = meal + ' önerileri, elindeki malzemeyle en çok örtüşen en üstte. Puanları ve tarifin tamamını siteye dokununca görürsün; orada yüksek puanlı olanı seç.';
+    list.slice(0, 10).forEach(r => {
+      if (!r || typeof r.ad !== 'string') return;
+      const c = el('div', 'rec');
+      c.appendChild(el('h3', '', r.ad));
+      if (typeof r.neden === 'string' && r.neden) c.appendChild(el('p', '', r.neden));
+      const have = strs(r.eldeki), miss = strs(r.eksik);
+      if (have.length) { const e = el('p'); e.appendChild(el('b', '', 'Dolapta: ')); e.append(have.join(', ')); c.appendChild(e); }
+      const e2 = el('p', 'miss'); e2.appendChild(el('b', '', miss.length ? 'Eksik: ' : 'Eksik yok'));
+      if (miss.length) e2.append(miss.join(', ')); c.appendChild(e2);
+      const q = encodeURIComponent((typeof r.arama === 'string' && r.arama.trim() ? r.arama : r.ad).trim() + ' tarifi');
+      const links = el('div', 'links');
+      SITES.forEach(([name, base]) => { const a = el('a', '', name); a.href = base + q; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a); });
+      c.appendChild(links); recs.appendChild(c);
+    });
+    const maps = (Array.isArray(out.urunler) ? out.urunler : []).filter(u => u && typeof u.yazilan === 'string' && typeof u.standart === 'string'
+      && norm(u.yazilan) !== norm(u.standart));
+    if (maps.length) {
+      const d = el('details'); d.appendChild(el('summary', '', 'Yazdıklarını nasıl anladım (' + maps.length + ')'));
+      const ul = el('ul');
+      maps.forEach(u => ul.appendChild(el('li', '', u.yazilan + ' → ' + (u.standart || 'yemek malzemesi olarak tanımadım'))));
+      d.appendChild(ul); recs.appendChild(d);
+    }
+  } catch (e) {
+    const code = e && e.code;
+    note.textContent = code === 'not_granted' ? 'Yapay zekâ izni verilmedi; öneri için izin gerekir.'
+      : code === 'rate_limited' ? 'Şu an çok fazla istek var. Birkaç dakika sonra yeniden dene.'
+      : 'Öneri alınamadı. Biraz sonra yeniden dene.';
+  }
+  busy = false; document.querySelectorAll('.meal').forEach(b => b.disabled = false);
+}
+
+load();
+renderMain();
+</script>
+</body>
+</html>
