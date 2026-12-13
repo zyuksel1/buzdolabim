@@ -158,7 +158,8 @@
 
   <h2>Ne yesem?</h2>
   <div class="meals" id="meals"></div>
-  <p class="note" id="aiNote">Bir öğüne dokun; dolabındakilere göre tarif önerisi hazırlansın.</p>
+  <div id="opts" style="margin-top:10px"></div>
+  <p class="note" id="aiNote">Bir öğüne dokun; türünü seç, dolabındakilere göre tarif önerisi hazırlansın.</p>
   <div id="recs"></div>
 
   <details id="xfer">
@@ -460,6 +461,45 @@ $('xferIn').onclick = () => {
 
 // Öğün önerileri
 const MEALS = ['Kahvaltı', 'Öğle yemeği', 'Akşam yemeği', 'Aperatif', 'Tatlı', 'İçecek'];
+const KINDS = {
+  'Kahvaltı': ['Pratik', 'Yumurtalı', 'Hamur işi', 'Hafif'],
+  'Öğle yemeği': ['Kolay', 'Hafif', 'Sulu yemek', 'Makarna / pilav', 'Salata'],
+  'Akşam yemeği': ['Kolay', 'Fırında', 'Sulu yemek', 'Etli', 'Zeytinyağlı / sebzeli', 'Çorba'],
+  'Aperatif': ['Soğuk meze', 'Sıcak atıştırmalık', 'Sos / ezme', 'Hafif'],
+  'Tatlı': ['Sütlü', 'Şerbetli', 'Çikolatalı', 'Meyveli', 'Pişmeyen'],
+  'İçecek': ['Sıcak', 'Soğuk', 'Sütlü', 'Meyveli'],
+};
+let pickKinds = [];
+function extraText(x, me) {
+  let t = '';
+  if (x.kinds.length) t += '\nTÜR: ' + x.kinds.join(', ') + ' (önerilerin hepsi bu türlerden olsun; birden çok tür varsa aralarında dağıt)';
+  if (x.note) t += '\n' + (me ? 'ÖZEL İSTEĞİM' : 'ÖZEL İSTEK') + ': ' + x.note + ' (bunu mutlaka uygula; öneriler bu isteği karşılamalı)';
+  return t;
+}
+function openMeal(meal, btn) {
+  if (busy) return;
+  document.querySelectorAll('.meal').forEach(b => b.classList.toggle('on', b === btn));
+  $('recs').textContent = ''; pickKinds = [];
+  $('aiNote').textContent = meal + ': istersen tür seç ya da not yaz, sonra "Tarif iste"ye dokun. Boş bırakırsan genel öneri gelir.';
+  const o = $('opts'); o.textContent = '';
+  const chips = el('div', 'chips');
+  KINDS[meal].forEach(k => {
+    const c = el('button', 'chip', k); c.type = 'button'; c.setAttribute('aria-pressed', 'false');
+    c.onclick = () => {
+      const on = !pickKinds.includes(k);
+      pickKinds = on ? pickKinds.concat(k) : pickKinds.filter(y => y !== k);
+      c.classList.toggle('was', on); c.setAttribute('aria-pressed', String(on));
+    };
+    chips.appendChild(c);
+  });
+  const f = el('form', 'add'); f.style.marginTop = '8px';
+  const inp = el('input'); inp.id = 'kindNote'; inp.maxLength = 200; inp.autocomplete = 'off';
+  inp.placeholder = 'Diğer: notunu yaz (örn. kıymalı bir şey olsun)'; inp.setAttribute('aria-label', 'Diğer, özel istek');
+  const go = el('button', '', 'Tarif iste'); go.type = 'submit';
+  f.append(inp, go);
+  f.onsubmit = e => { e.preventDefault(); suggest(meal, { kinds: pickKinds.slice(), note: inp.value.trim().replace(/\s+/g, ' ') }); };
+  o.append(chips, f);
+}
 const SITES = [
   ['Nefis Yemek Tarifleri', 'https://www.nefisyemektarifleri.com/?s='],
   ['Yemek.com', 'https://yemek.com/ara/?term='],
@@ -469,22 +509,22 @@ const SITES = [
 let busy = false;
 MEALS.forEach(m => {
   const b = el('button', 'meal', m); b.type = 'button';
-  b.onclick = () => suggest(m, b);
+  b.onclick = () => openMeal(m, b);
   $('meals').appendChild(b);
 });
-function prompt(meal) {
+function prompt(meal, x) {
   const lines = ZONES.filter(z => zitems(z.id).length)
     .map(z => '- ' + zname(z) + (z.id.startsWith('don') ? ' (dondurucu)' : '') + ': ' + zitems(z.id).join('; '));
   return `Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda bir evin buzdolabındaki, baharatlığındaki ve kilerindeki ürünler var; kullanıcı bunları kendi sözleriyle, bazen kısaltarak ya da yazım hatasıyla yazdı.
 
-İstenen öğün: ${meal}
+İstenen öğün: ${meal}${extraText(x, false)}
 
 Evdekiler (yer: ürünler; buzdolabı rafları, baharatlık ve kiler):
 ${lines.join('\n')}
 
 Görev:
 1. Her ürünü, tarif sitelerinde geçen standart malzeme adına çevir (örnek: "eritilecek madlen çikolata" -> "bitter ya da sütlü çikolata"). Yemek malzemesi olmayan ya da anlaşılmayan girdiyi "standart": "" ile işaretle.
-2. Bu öğüne uygun, Türkiye'de yaygın bilinen ve tarif sitelerinde kolayca bulunan 8 yemek/tarif öner. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Önerileri, eldeki malzemeyle en çok örtüşenden en aza doğru sırala. Dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir.
+2. Bu öğüne uygun, Türkiye'de yaygın bilinen ve tarif sitelerinde kolayca bulunan 8 yemek/tarif öner. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Önerileri, eldeki malzemeyle en çok örtüşenden en aza doğru sırala. Dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Aynı yemeği ya da küçük çeşitlemelerini iki kez verme; 8 öneri birbirinden farklı yemekler olsun.
 3. Puan, yıldız ya da yorum sayısı uydurma; böyle bir bilgi verme.
 
 Yalnız şu biçimde geçerli JSON döndür, başka hiçbir şey yazma:
@@ -500,18 +540,18 @@ function invLines() {
   return ZONES.filter(z => zitems(z.id).length)
     .map(z => '- ' + zname(z) + (z.id.startsWith('don') ? ' (dondurucu)' : '') + ': ' + zitems(z.id).join('; '));
 }
-function webPrompt(meal) {
+function webPrompt(meal, x) {
   const shop = S.shop.map(x => x.n).join('; ');
   return `Sen Türk ev mutfağını iyi bilen bir yemek danışmanısın. Aşağıda evimdeki buzdolabının, baharatlığın ve kilerin içindekiler var. Ürünleri kendi sözlerimle yazdım; kısaltma ya da yazım hatası olabilir. Her birini tarif sitelerinde geçen standart malzeme adı olarak yorumla (örnek: "eritilecek madlen çikolata" = bitter ya da sütlü çikolata).
 
-ÖĞÜN: ${meal}
+ÖĞÜN: ${meal}${extraText(x, true)}
 
 EVDEKİLER (yer: ürünler; buzdolabı rafları, baharatlık ve kiler):
 ${invLines().join('\n')}
 ${shop ? '\nBİTENLER (alışveriş listemde, şu an evde YOK): ' + shop + '\n' : ''}
 YAPMANI İSTEDİĞİM:
 1. Web araması yap. Şu sitelerde, bu öğüne uygun ve elimdeki malzemelerle yapılabilecek tarifleri ara: nefisyemektarifleri.com, yemek.com, lezzet.com.tr, kevserinmutfagi.com.
-2. 8 tarif seç. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Elimdeki malzemeyle en çok örtüşen tarifleri tercih et; dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Öğüne uymayan tarif önerme.
+2. 8 tarif seç. Listede olmasa da tuz ve suyun evde olduğunu varsay; un, şeker, yağ ve baharat için listeye bak. Elimdeki malzemeyle en çok örtüşen tarifleri tercih et; dolaptaki hazır yemekleri (tencere yemeği gibi) de değerlendir. Öğüne uymayan tarif önerme. Aynı yemeği iki kez verme: 8 tarif birbirinden farklı yemekler olsun; aynı yemeğin küçük çeşitlemelerini ya da farklı sitelerdeki kopyalarını ayrı madde yapma, o yemek için en iyi tek sayfayı seç.
 3. Cevabı madde madde ver. Her madde şu biçimde olsun:
    - **Yemeğin adı** (site adı): tarif sayfasının tam bağlantısı
      Dolapta: bu tarif için elimde olan malzemeler
@@ -529,10 +569,10 @@ YAPMANI İSTEDİĞİM:
 
 Cevabı Türkçe yaz.`;
 }
-function showPrompt(meal) {
+function showPrompt(meal, x) {
   const recs = $('recs');
   $('aiNote').textContent = meal + ' için hazır istem aşağıda. Kopyala, Claude\'a yapıştır; tarifleri bağlantılarıyla o getirir.';
-  const ta = el('textarea', 'prompt'); ta.readOnly = true; ta.value = webPrompt(meal); ta.rows = 12;
+  const ta = el('textarea', 'prompt'); ta.readOnly = true; ta.value = webPrompt(meal, x); ta.rows = 12;
   ta.setAttribute('aria-label', 'Claude için hazır istem');
   const row = el('div', 'links');
   const copy = el('button', 'btn', 'Kopyala'); copy.type = 'button';
@@ -546,19 +586,18 @@ function showPrompt(meal) {
   const go = el('a', '', 'Claude\'u aç'); go.href = 'https://claude.ai/new'; go.target = '_blank'; go.rel = 'noopener noreferrer';
   row.append(copy, go); recs.append(row, ta);
 }
-async function suggest(meal, btn) {
+async function suggest(meal, x) {
   if (busy) return;
   const recs = $('recs'), note = $('aiNote');
-  document.querySelectorAll('.meal').forEach(b => b.classList.toggle('on', b === btn));
   recs.textContent = '';
   if (!ZONES.some(z => zitems(z.id).length)) { note.textContent = 'Önce raflara birkaç ürün ekle.'; return; }
-  if (!window.claude || !window.claude.use) { showPrompt(meal); return; }
+  if (!window.claude || !window.claude.use) { showPrompt(meal, x); return; }
   busy = true; document.querySelectorAll('.meal').forEach(b => b.disabled = true);
   note.textContent = meal + ' için dolabına bakıyorum…';
   try {
     const sample = await window.claude.use('sample');
     if (!sample) throw { code: 'not_granted' };
-    const p = prompt(meal);
+    const p = prompt(meal, x);
     const out = parseJson(sample.json ? await sample.json(p) : (await sample(p)).text);
     const list = Array.isArray(out && out.oneriler) ? out.oneriler : [];
     if (!list.length) throw { code: 'bos' };
